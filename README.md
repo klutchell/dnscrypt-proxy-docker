@@ -3,7 +3,8 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/klutchell/dnscrypt-proxy.svg?style=flat-square)](https://hub.docker.com/r/klutchell/dnscrypt-proxy/)
 [![Docker Stars](https://img.shields.io/docker/stars/klutchell/dnscrypt-proxy.svg?style=flat-square)](https://hub.docker.com/r/klutchell/dnscrypt-proxy/)
 
-[dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) is a flexible DNS proxy, with support for encrypted DNS protocols.
+[dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) is a flexible DNS
+proxy, with support for encrypted DNS protocols.
 
 ## Architectures
 
@@ -14,7 +15,8 @@ The architectures supported by this image are:
 - `linux/arm/v7`
 - `linux/arm/v6`
 
-Simply pulling `klutchell/dnscrypt-proxy` should retrieve the correct image for your arch.
+Simply pulling `klutchell/dnscrypt-proxy` should retrieve the correct image for
+your arch.
 
 ## Build
 
@@ -62,9 +64,13 @@ docker run -p 53:5053/udp -v /path/to/config:/config klutchell/dnscrypt-proxy
 
 ### Probes
 
-This image includes a small DNS client called `dnsprobe` that can be used to set up health probes. `dnsprobe` is located in `/usr/local/bin/dnsprobe`.
+This image includes a small DNS client called `dnsprobe` that can be used to
+set up health probes. `dnsprobe` is located in `/usr/local/bin/dnsprobe`.
 
-This binary can be used as a probe to tell orchestration systems whether dnscrypt-proxy is ready to serve queries, or otherwise healthy. For example, in Kubernetes environments, liveness and readiness probes could be defined as follows:
+This binary can be used as a probe to tell orchestration systems whether
+dnscrypt-proxy is ready to serve queries, or otherwise healthy. For example, in
+Kubernetes environments, liveness and readiness probes could be defined as
+follows:
 
 ```yaml
 readinessProbe:
@@ -88,7 +94,8 @@ livenessProbe:
       - 127.0.0.1:5053
 ```
 
-`dnsprobe` asks the nameserver supplied in the second argument to resolve the name supplied as the first argument. It will exit with non-zero code if:
+`dnsprobe` asks the nameserver supplied in the second argument to resolve the
+name supplied as the first argument. It will exit with non-zero code if:
 
 - Any network error occurs, or the response times out after 5 seconds
 - The DNS server returns an error (e.g. `NXDOMAIN`)

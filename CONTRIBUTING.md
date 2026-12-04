@@ -106,8 +106,14 @@ and runs in CI on every PR.
 ## Packaging new dnscrypt-proxy releases
 
 The dnscrypt-proxy version is bumped manually (Renovate is explicitly disabled
-for this dependency) so the maintainer can verify upstream notes, recompute the
-source SHA256, and tag the release after merge.
+for this dependency) so the maintainer can verify upstream notes and recompute
+the source SHA256.
+
+After merge, [`tag-release.yml`](.github/workflows/tag-release.yml) tags
+`vX.Y.Z+YYYYMMDD` on a merged dnscrypt-proxy or `golang` bump, or on **Run
+workflow**. Flowzone publishes from that tag, then
+[`retag-release.yml`](.github/workflows/retag-release.yml) adds `vX.Y.Z`. See
+[Tagging a release](#tagging-a-release-maintainers-only).
 
 1. In your working copy, create a new branch if you haven't already, and update
    the following fields in the [Dockerfile](Dockerfile) with the new version
@@ -153,25 +159,40 @@ git log --oneline -- Dockerfile | grep -i dnscrypt-proxy | head -5
 This section applies to repository maintainers. Contributors do not need to tag
 releases — the maintainer will tag once your bump PR is merged.
 
-After a dnscrypt-proxy bump PR is merged to `main`, tag the release on the
-**content commit** (the "Update dnscrypt-proxy to release X.Y.Z" commit), not
-the merge commit GitHub creates on top.
+Every published image comes from a git tag `vX.Y.Z+YYYYMMDD` on a content
+commit. `X.Y.Z` is the upstream dnscrypt-proxy version. The date makes each tag
+unique, so a git tag never moves.
+
+> **Automated:** The [`Tag dnscrypt-proxy release`](.github/workflows/tag-release.yml)
+> workflow creates the tag (an unsigned annotated tag) when one of these happens:
+>
+> - A PR that changes `DNSCRYPT_PROXY_VERSION` merges. The workflow re-verifies
+>   the pinned SHA256 against the upstream archive first.
+> - A PR that changes a `FROM golang` line merges, for example a Go toolchain
+>   bump from Renovate.
+> - A maintainer uses **Run workflow** on `main`.
+
+Flowzone publishes `vX.Y.Z-YYYYMMDD`, `X.Y.Z`, and `latest` from the tag. Then
+[`Retag dnscrypt-proxy release`](.github/workflows/retag-release.yml) points
+the `vX.Y.Z` image tag at the same digest. Pin `vX.Y.Z-YYYYMMDD` for an image
+that never changes.
+
+To tag by hand, tag the **content commit** (for example the "Bump
+dnscrypt-proxy to X.Y.Z" commit), not the merge commit GitHub creates on top.
 
 ```bash
 git fetch origin
 # Find the content commit on origin/main
-git log origin/main --grep='Update dnscrypt-proxy to release' --format='%H %s' -1
+git log origin/main -3 --format='%H %s'
 
-# Create a signed, annotated tag with the version as the message body
-git tag -s vX.Y.Z -m "vX.Y.Z" <content-commit-sha>
+# Create a signed, annotated tag with the tag name as the message body
+git tag -s vX.Y.Z+YYYYMMDD -m "vX.Y.Z+YYYYMMDD" <content-commit-sha>
 
 # Push the tag
-git push origin vX.Y.Z
+git push origin vX.Y.Z+YYYYMMDD
 ```
 
-Tags follow `vMAJOR.MINOR.PATCH` matching the upstream dnscrypt-proxy version,
-are annotated (not lightweight), and are GPG-signed. The tag message body is
-the bare version string — no release notes.
+Tags created before this scheme are plain `vX.Y.Z`.
 
 ## License
 
